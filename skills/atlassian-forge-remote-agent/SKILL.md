@@ -1,8 +1,19 @@
 ---
 name: atlassian-forge-remote-agent
-description: Builds and tests a remote A2A agent that Jira can assign work to, @mention and chat with, through a Forge rovo:agentConnector app, from an empty folder to a verified install on the developer's Rovo-enabled Forge demo site. Checks the machine, scaffolds the Forge app and a Python or TypeScript agent with invocation-token auth, then tests locally and in Jira with scripted checks; resumes after a failed run. Optional build stage turns the stub into a working agent: inactive until an admin configures it, then a real LLM loop that streams its steps to Jira and comments when done. Use when someone wants to build an A2A or remote agent for Jira, connect their agent to Atlassian or Rovo, scaffold an agentConnector app, test an agent in Jira, add a configuration step or a real model loop to such an agent, or resume a run of this skill.
+description: >-
+  Builds and tests a remote A2A agent that Jira can assign work to, @mention and chat with, through a Forge
+  rovo:agentConnector app, from an empty folder to a verified install on the developer's Rovo-enabled Forge
+  demo site. Checks the machine, scaffolds the Forge app and a Python or TypeScript agent with
+  invocation-token auth, then tests locally and in Jira with scripted checks; resumes after a failed run.
+  Optional build stage turns the stub into a working agent: inactive until an admin configures it, then a real
+  LLM loop that streams its steps to Jira and comments when done. Use when someone wants to build an A2A or
+  remote agent for Jira, connect their agent to Atlassian or Rovo, scaffold an agentConnector app, test an
+  agent in Jira, add a configuration step or a real model loop to such an agent, or resume a run of this
+  skill.
 license: Apache-2.0
-compatibility: macOS or Linux; python3 3.10+; Node >= 24.22.1 (or >= 22.23.4) with Forge CLI 16+; an Atlassian API token; a Forge demo site with Rovo (forge site provision); HTTPS reachability for the agent (tunnel or host).
+compatibility: >-
+  macOS or Linux; python3 3.10+; Node >= 24.22.1 (or >= 22.23.4) with Forge CLI 16+; an Atlassian API token; a
+  Forge demo site with Rovo (forge site provision); HTTPS reachability for the agent (tunnel or host).
 metadata:
   version: "0.5.0"
   author: francox9
