@@ -22,7 +22,7 @@ metadata:
 
 # Forge remote agent: from zero to a working agent in Jira
 
-Build a remote agent for Jira whose **core is correct**: Forge manifest, A2A 1.0 task lifecycle, invocation-token auth, user-scoped Jira access. The agent's own logic starts as a stub the developer replaces (or phase 8 replaces with a working LLM loop). Never trade correctness of the core for speed.
+Build a remote agent for Jira. The parts Jira depends on are built to spec from the start and checked by tests: the Forge manifest, the A2A 1.0 task lifecycle, verification of Jira's invocation token on every request, and Jira reads limited to what the invoking user can see. Only the agent's own logic starts as a stub, which the developer replaces or phase 8 turns into a working LLM loop. Do not skip or weaken any of those parts to get something running sooner (for example, by turning token verification off).
 
 `SKILL_DIR` is this skill's folder; `PROJECT_DIR` the developer's project (current directory unless they choose another). Progress lives in `PROJECT_DIR/.forge-remote-agent/state.json`, written only by the scripts, so a failed run resumes where it stopped. Every script takes `--project PROJECT_DIR`; run them, do not read them. All are Python standard library: `python3 SKILL_DIR/scripts/<name>.py`.
 
