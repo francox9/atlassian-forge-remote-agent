@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive the installed agent on the demo site through Jira's REST API and check the agent log.
+"""Drive the installed agent on the test site through Jira's REST API and check the agent log.
 
   site_smoke.py --project DIR --agent-log agent/agent.log [--site X.atlassian.net] [--project-key KEY]
 
@@ -111,7 +111,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", type=Path, required=True)
     ap.add_argument("--agent-log", type=Path, help="default: PROJECT/agent/agent.log")
-    ap.add_argument("--site", help="defaults to answers.demo_site")
+    ap.add_argument("--site", help="defaults to answers.site")
     ap.add_argument("--project-key", help="Jira project to create the work item in; defaults to the first software/business project")
     ap.add_argument("--timeout", type=float, default=120)
     args = ap.parse_args()
@@ -122,10 +122,10 @@ def main() -> None:
     if not email or not token:
         sys.exit("No Atlassian credentials: state.py set credentials.email=... credentials.token_file=... "
                  "(or export FORGE_EMAIL and FORGE_API_TOKEN).")
-    site = args.site or state(project, "get", "answers.demo_site").strip('"')
+    site = args.site or state(project, "get", "answers.site").strip('"')
     name = state(project, "get", "answers.agent_name").strip('"')
     if not site or site == "null" or not name or name == "null":
-        sys.exit("answers.demo_site and answers.agent_name must be set (state.py set ...)")
+        sys.exit("answers.site and answers.agent_name must be set (state.py set ...)")
     if not args.agent_log.exists():
         sys.exit(f"{args.agent_log} not found: start the agent with its output redirected there (agent/README.md)")
     jira = Jira(site, email, token)
@@ -149,7 +149,7 @@ def main() -> None:
     record(project, *results[-1])
     if not ok:
         print(f"FAIL  the app was installed on another site (cloudId {installs[-1]}), not {site}. "
-              "`--demo-site` uses the CLI account's demo site; check `forge install list`.")
+              "With site_kind demo, `--demo-site` targets the CLI account's own demo site; use site_kind other to install with --site.")
 
     key = args.project_key
     if not key:

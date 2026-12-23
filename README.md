@@ -19,16 +19,16 @@ Claude Code plugin marketplace:
 /plugin install atlassian-forge-remote-agent@atlassian-forge-remote-agent
 ```
 
-Then ask your agent something like *"build me a test A2A agent for Jira on my demo site"*.
+Then ask your agent something like *"build me a test A2A agent for our Jira site"*.
 
 ## What it does
 
 | Phase | Result |
 |---|---|
-| Questions, environment | One batch of setup questions; a machine check (Node version Forge CLI 16 accepts, Forge CLI, credentials, Developer Space, free port, outbound access for the tunnel, the demo site) with the exact fix for each problem |
+| Questions, environment | One batch of setup questions; a machine check (Node version Forge CLI 16 accepts, Forge CLI, credentials, Developer Space, free port, outbound access for the tunnel, the test site) with the exact fix for each problem |
 | Scaffold | A Forge app (`rovo:agentConnector`, A2A 1.0, streaming) plus an agent server in **Python** or **TypeScript** with Forge Invocation Token verification built in |
 | Local test | Unit tests and a contract test that plays Jira against the agent (assignment, polling, input request, contexts, cancel, error codes, streaming, 401 without a token) |
-| Site test | Tunnel or hosted URL verified from outside, deploy (approval rules explained), install on the demo site, then scripted assignment, @mention and input request checked against the agent log, plus chat and cancel in the Jira UI |
+| Site test | Tunnel or hosted URL verified from outside, deploy (approval rules explained), install on your Rovo site, then scripted assignment, @mention and input request checked against the agent log, plus chat and cancel in the Jira UI |
 | Build stage (optional) | Turns the stub into a working agent: **inactive until an admin configures it** (Forge agent configuration state), a UI Kit admin page, a real LLM tool loop (any OpenAI-compatible model) that reads Jira as the invoking user and **streams its steps**, and a "finished this task" comment written as the agent |
 
 Every step leaves evidence in a resumable state file, so a failed run continues where it stopped, and a phase only advances once its checks passed.
@@ -37,7 +37,7 @@ Every step leaves evidence in a resumable state file, so a failed run continues 
 
 - macOS or Linux, Python 3.10+, Node.js ≥ 24.22.1 (or ≥ 22.23.4); the skill installs the Forge CLI if you agree
 - An Atlassian API token, saved in a file
-- A **Forge demo site with Rovo**: `forge site provision` (90 days, free). Free Cloud developer sites and organizations whose admin uses a gmail.com/outlook.com address do not get Rovo, so agents never appear there
+- A **Jira Cloud site with Rovo on** where you are a site admin ("Ask Rovo" shows in Jira's top bar). No such site? `forge site provision` gives a free 90-day demo site with Rovo. Free Cloud developer sites and organizations whose admin uses a gmail.com/outlook.com address do not get Rovo, so agents never appear there
 - A way for Jira to reach the agent over HTTPS: a Cloudflare or ngrok quick tunnel on an open network, or a hosted URL on a corporate one (the skill explains the trade-offs)
 
 ## How it was tested

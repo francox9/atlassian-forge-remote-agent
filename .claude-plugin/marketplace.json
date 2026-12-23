@@ -9,7 +9,7 @@
     {
       "name": "atlassian-forge-remote-agent",
       "description": "Build, test and ship a remote A2A agent for Jira through an Atlassian Forge rovo:agentConnector app: scaffold, local and in-Jira scripted tests, configuration lifecycle, and a real LLM loop.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "author": {
         "name": "francox9"
       },

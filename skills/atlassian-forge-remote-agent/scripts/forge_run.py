@@ -15,7 +15,7 @@ survive between an agent's shell calls). Credentials: FORGE_EMAIL + FORGE_API_TO
 Runs in forge-app/ with AGENT_BASE_URL from forge-app/.env.<environment> (default production).
 
 deploy: stops with exit code 3 and an explanation when Forge asks for an approval; re-run with --approve RULE after
-the developer agrees. install: --demo-site unless --site; then waits for the install event in agent/agent.log and
+the developer agrees. install: on answers.site (--demo-site when answers.site_kind is demo); then waits for the install event in agent/agent.log and
 records site.install_event, the installation id and (build stage) the configuration page URL. uninstall: watches
 `install list` and stops the CLI once the install is gone (the CLI can hang for 10+ minutes after the work is done).
 Standard library only.
@@ -210,7 +210,15 @@ def cmd_install(project: Path, site: str | None, upgrade: bool) -> int:
     log = project / "agent" / "agent.log"
     start = len(log.read_text(errors="replace").splitlines()) if log.exists() else 0
     args = ["install", "-e", "production", "--product", "jira", "--non-interactive"]
-    args += (["--site", site] if site else ["--demo-site"]) + (["--upgrade"] if upgrade else [])
+    if not site:
+        target = sget(project, "answers.site")
+        if not target or target == "none":
+            sys.exit("no test site: state.py set answers.site=<name>.atlassian.net answers.site_kind=demo|other")
+        use_demo = sget(project, "answers.site_kind") == "demo"
+    else:
+        target, use_demo = site, False
+    # --demo-site targets the demo site of the account the CLI is logged in as; any other site needs --site.
+    args += (["--demo-site"] if use_demo else ["--site", target]) + (["--upgrade"] if upgrade else [])
 
     def event_arrived() -> bool:
         if upgrade or not log.exists():

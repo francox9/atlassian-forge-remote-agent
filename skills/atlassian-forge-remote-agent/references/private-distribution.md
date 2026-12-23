@@ -1,6 +1,6 @@
 # Production environment, private installs, and sharing by link (phases 5 and 6)
 
-Goal: after the demo-site POC (phase 5), the agent runs from the **production** Forge environment on the company's own site or a partner's, used by real people, while the app stays unlisted. Option A: a site where the developer is admin. Option B: someone else's site by private link.
+Goal: after the POC passed on the test site (phase 5), the agent runs from the **production** Forge environment on the company's own site or a partner's, used by real people, while the app stays unlisted. Option A: a site where the developer is admin. Option B: someone else's site by private link.
 
 The target site must have Rovo active, which needs an organization admin on a verified company domain (see platform-facts). The agent must be hosted at a stable HTTPS URL ([reachability](reachability.md) → Hosted); before installing on a site with real users, say what that means (the site's users can see and invoke the agent; work-item text goes to the agent host) and get a yes. Sources: developer.atlassian.com "Distribute your apps" (updated 2026-10-30), "Staging and production apps", "Forge remote agents in Jira" (updated 2026-11-27).
 

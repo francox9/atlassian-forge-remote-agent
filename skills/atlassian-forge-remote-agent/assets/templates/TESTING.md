@@ -11,14 +11,14 @@ Fill in the Result column as you go. A step passes only when you saw the expecte
 | L3 | Auth rejects strangers (agent on `AUTH_MODE=fit`) | same command | `auth.rejects_unauthenticated` passes | |
 | L4 | Manifest valid | `forge-app/`: `npm install && npm run validate` | `manifest.yml is valid` | |
 
-## 2. Demo site (`forge deploy -e production`, `forge install --demo-site`, `AUTH_MODE=fit`)
+## 2. Test site (`forge deploy -e production`, `forge_run.py install`, `AUTH_MODE=fit`)
 
-Site: `__________.atlassian.net` (Forge demo site, Rovo on) · Agent URL: `https://__________` · Exposed by: tunnel / hosted
+Site: `__________.atlassian.net` (Rovo on; demo / other) · Agent URL: `https://__________` · Exposed by: tunnel / hosted
 
 | # | Test | How | Expected | Result |
 |---|---|---|---|---|
 | S1 | Reachable from outside | `dev_tunnel.py` or `dev_tunnel.py --verify <url>` | output starts `HTTP 401 without a token` (agent log shows a matching 401) | |
-| S2 | Install event reaches the agent | `forge install -e production --product jira --demo-site` | agent log: `lifecycle avi:forge:installed:app cloudId=...` after a verified token with environment PRODUCTION | |
+| S2 | Install event reaches the agent | `forge_run.py --project . install` | agent log: `lifecycle avi:forge:installed:app cloudId=...` after a verified token with environment PRODUCTION | |
 | S3 | Agent shows up | Assignee picker on a work item, and the Rovo chat agent selector | **{{AGENT_NAME}}** listed | |
 | S4 | Assignment | `site_smoke.py` (or assign by hand) | PASS `site.assign`; the work item's Agent sessions panel shows the reply with the work item status | |
 | S5 | @mention | `site_smoke.py` (or `@{{AGENT_NAME}}` in a comment) | PASS `site.mention`; a reply in Agent sessions | |
@@ -26,7 +26,7 @@ Site: `__________.atlassian.net` (Forge demo site, Rovo on) · Agent URL: `https
 | S7 | Ask for input | `site_smoke.py` creates it (`site.input_request`); press **Continue** on its Agent sessions card and answer | the same task completes (log `new_task=False`) | |
 | S8 | Cancel | agent restarted with `DEMO_DELAY_SECONDS=45`; chat, then **Stop generating** | log `CancelTask`, `TASK_STATE_CANCELED` | |
 | S9 | User permissions | The reply's status line | read with your permissions, not "not read" | |
-| S10 | A non-contributor can use it (optional) | A colleague invited to the demo site assigns a work item | reply arrives | |
+| S10 | A non-contributor can use it (optional) | A colleague invited to the site assigns a work item | reply arrives | |
 | S11 | Uninstall and reinstall | `forge_run.py --project . reinstall` | new `installationId` in the agent log | |
 
 ## 3. Company or partner site (optional, private link, hosted agent)

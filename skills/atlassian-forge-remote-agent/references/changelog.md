@@ -2,11 +2,6 @@
 
 Tell the developer about entries newer than the `skill_version` in their state file, and what they mean for an existing project.
 
-## 0.5.0 (2026-12-24)
-
-- Published as `atlassian-forge-remote-agent` (was `forge-remote-agent`); project state stays in `.forge-remote-agent/`, so existing projects resume unchanged.
-- From the fourth clean-room run (phases 0–8 through the scripts only, 32 pass): `forge_run.py uninstall` no longer reports a failure after succeeding (the killed CLI was not reaped), so `reinstall` and `cleanup.py` work; `deploy` stops a CLI that is silent for 6 minutes (seen stuck at "Running forge lint..." then "fetch failed") and retries once; `install` stops the CLI as soon as the install event reaches the agent; `state.py` moves a mistaken `answers.credentials.*` to `credentials.*` and questions.md shows full keys; `build_stage.py` writes a commented `LLM_EXTRA_HEADERS` example; `dev_tunnel.py` points to `forge_run.py deploy`; `detect_env.py` shows skipped rows.
-
 ## 0.4.0 (2026-12-23)
 
 Refinement against the Agent Skills spec and best practices, and every hand-made step from the three clean-room runs turned into a script.

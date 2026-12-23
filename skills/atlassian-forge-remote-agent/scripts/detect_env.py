@@ -5,7 +5,7 @@
 
 Checks: Node (the exact range Forge CLI 16 accepts), npm, Forge CLI (and that it actually runs),
 Forge credentials, a Developer Space, Python, the agent port, the chosen tunnel and whether this
-network lets it out, and the demo site from the answers.
+network lets it out, and the test site from the answers.
 Exit code 0 when every required item is ok, 1 otherwise. Read-only: it never installs or creates.
 """
 from __future__ import annotations
@@ -163,8 +163,9 @@ def check_tunnel(tunnel: str) -> dict:
 
 def check_site(site: str) -> dict:
     if not site or site.lower() == "none":
-        return item("missing", True, hint="No demo site yet. Run `forge site provision` (90-day site with Jira and Rovo), "
-                                          "then save its URL: state.py set answers.demo_site=<name>.atlassian.net")
+        return item("missing", True, hint="Need a Jira Cloud site with Rovo on where you are admin (\"Ask Rovo\" in Jira's top bar): "
+                                          "state.py set answers.site=<name>.atlassian.net answers.site_kind=other. None? "
+                                          "`forge site provision` gives a free 90-day demo site with Rovo (then answers.site_kind=demo)")
     try:
         with urllib.request.urlopen(f"https://{site}/status", timeout=15) as r:
             if r.status == 200:
@@ -187,7 +188,7 @@ def main() -> None:
     tunnel = state_get(project, "answers.dev_tunnel") or "cloudflared"
     port_s = state_get(project, "answers.agent_port")
     port = int(port_s) if port_s.isdigit() else 8080
-    site = state_get(project, "answers.demo_site")
+    site = state_get(project, "answers.site")
 
     tools: dict[str, dict] = {}
     tools["node"], bin_dir = check_node()
@@ -209,7 +210,7 @@ def main() -> None:
                                hint="Python 3.10+ (https://www.python.org/downloads/ or `uv python install 3.12`)")
     tools["agent_port"] = check_port(port)
     tools["tunnel"] = check_tunnel(tunnel)
-    tools["demo_site"] = check_site(site)
+    tools["site"] = check_site(site)
 
     result = {
         "checked_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),

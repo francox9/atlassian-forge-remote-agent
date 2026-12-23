@@ -104,7 +104,7 @@ def require(project: Path) -> dict:
 
 # Evidence needed to ENTER each phase (what the previous phase must have produced). `phase --force` overrides.
 GATES = {
-    "environment": ["answers.agent_name", "answers.agent_description", "answers.language", "answers.demo_site"],
+    "environment": ["answers.agent_name", "answers.agent_description", "answers.language", "answers.site"],
     "scaffold": ["environment.ok"],
     "local-test": ["forge.app_id", "tests:manifest_validate", "tests:forge_lint"],
     "site-test": ["tests:unit", "tests:contract.send_message.assignment", "tests:contract.auth.rejects_unauthenticated"],
@@ -112,7 +112,7 @@ GATES = {
     "handoff": ["tests:site.assign", "tests:site.mention", "tests:site.reply_in_jira", "tests:site.chat"],
     "build": ["tests:site.assign"],
 }
-ENUMS = {"answers.language": {"python", "typescript"}, "answers.dev_tunnel": {"cloudflared", "ngrok", "hosted"},
+ENUMS = {"answers.site_kind": {"demo", "other"}, "answers.language": {"python", "typescript"}, "answers.dev_tunnel": {"cloudflared", "ngrok", "hosted"},
          "answers.auth_mode": {"fit", "none"}}
 
 
@@ -122,7 +122,8 @@ def missing_evidence(state: dict, phase: str) -> list[str]:
         if need.startswith("tests:"):
             if ((state.get("tests") or {}).get(need[6:]) or {}).get("result") != "pass":
                 out.append(f"passing test {need[6:]}")
-        elif get_path(state, need) in (None, "", False, {}):
+        elif get_path(state, need) in (None, "", False, {}) and not (
+                need == "answers.site" and get_path(state, "answers.demo_site")):
             out.append(need)
     return out
 
@@ -130,9 +131,9 @@ def missing_evidence(state: dict, phase: str) -> list[str]:
 def validate(key: str, value) -> str | None:
     if key == "answers.agent_name" and not (isinstance(value, str) and 1 <= len(value) <= 30):
         return "agent_name must be 1 to 30 characters (Forge rejects longer names)"
-    if key == "answers.demo_site" and not (value == "none" or (isinstance(value, str)
-                                           and re.fullmatch(r"[a-z0-9][a-z0-9-]*\.atlassian\.net", value))):
-        return "demo_site must look like <name>.atlassian.net (no https://, no path), or none"
+    if key == "answers.site" and not (value == "none" or (isinstance(value, str)
+                                      and re.fullmatch(r"[a-z0-9][a-z0-9-]*\.atlassian\.net", value))):
+        return "site must look like <name>.atlassian.net (no https://, no path), or none"
     if key in ENUMS and value not in ENUMS[key]:
         return f"{key} must be one of {sorted(ENUMS[key])}"
     if key == "answers.agent_port" and not (isinstance(value, int) and 1024 <= value <= 65535):
@@ -222,6 +223,10 @@ def main() -> None:
     state = require(project)
     if args.cmd == "get":
         v = get_path(state, args.key)
+        if v is None and args.key == "answers.site":  # projects from before 0.6.0
+            v = get_path(state, "answers.demo_site")
+        if v is None and args.key == "answers.site_kind" and get_path(state, "answers.demo_site"):
+            v = "demo"
         print(json.dumps(v) if not isinstance(v, str) else v)
         return
     if args.cmd == "set":
@@ -231,6 +236,10 @@ def main() -> None:
             k, raw = pair.split("=", 1)
             if k.startswith("answers.credentials."):  # common slip: credentials live at the top level
                 k = k[len("answers."):]
+            if k == "answers.demo_site":  # older key: a demo site is one kind of test site
+                k = "answers.site"
+                if not get_path(state, "answers.site_kind"):
+                    set_path(state, "answers.site_kind", "demo")
             value = parse_value(raw)
             problem = validate(k, value)
             if problem:

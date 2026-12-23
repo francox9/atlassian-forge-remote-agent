@@ -35,12 +35,12 @@ Forge reads `AGENT_BASE_URL` when it lints or deploys and bakes it into the depl
 
 ```bash
 python3 SKILL_DIR/scripts/forge_run.py --project PROJECT_DIR deploy
-python3 SKILL_DIR/scripts/forge_run.py --project PROJECT_DIR install          # --demo-site; --site X for phase 6
+python3 SKILL_DIR/scripts/forge_run.py --project PROJECT_DIR install          # on answers.site
 ```
 
 `deploy` stops with exit code 3 when Forge asks for an approval and prints what each rule means: tell the developer, then re-run with `--approve <RULE>`. The first deploy asks for `SYSTEM_USER_CHANGE_RULE` (users @mention the agent, not the app's system user); a scope change asks for `MAJOR_VERSION_RULE`. "We've detected new scopes … run forge install --upgrade" on a site without the app: ignore it.
 
-`install` uses `--demo-site` (the demo site of the account the CLI is logged in as; `site_smoke.py` confirms the cloudId afterwards), then waits up to 6 minutes for the install event in `agent/agent.log` and records `site.install_event`, the installation id and the configuration page URL. After a scope change on an existing install: `install --upgrade`.
+`install` targets `answers.site`: `--site <site>`, or `--demo-site` when `answers.site_kind` is `demo` (that flag means the demo site of the account the CLI is logged in as; `site_smoke.py` confirms the cloudId afterwards), then waits up to 6 minutes for the install event in `agent/agent.log` and records `site.install_event`, the installation id and the configuration page URL. After a scope change on an existing install: `install --upgrade`.
 
 Undo: `forge_run.py uninstall` (or `--all`). It stops the CLI once `install list` no longer shows the install; the CLI alone can wait 10+ minutes after the work is done. `forge_run.py reinstall` = uninstall + install, records `site.reinstall`.
 

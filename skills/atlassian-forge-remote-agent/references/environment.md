@@ -12,7 +12,7 @@
 | `python` | Python agent | 3.10+ | https://www.python.org/downloads/ or `uv python install 3.12` |
 | `agent_port` | the local agent | the port in `answers.agent_port` is free | set the suggested free port before scaffolding |
 | `tunnel` | phase 5 | the tool is installed **and** this network lets it out | cloudflared: `brew install cloudflared` (macOS) or Cloudflare's downloads page; needs outbound 7844. ngrok: https://ngrok.com/download + `ngrok config add-authtoken`; needs outbound 443 to its edge. `blocked` → [reachability](reachability.md) |
-| `demo_site` | phase 5 | `https://<demo_site>/status` answers 200 | none yet: `forge site provision` (ask first; 5 to 10 minutes; re-run the same command to see the URL once ready), then `state.py set answers.demo_site=<name>.atlassian.net` |
+| `site` | phase 5 | `https://<answers.site>/status` answers 200 (Rovo itself cannot be checked by API: look for "Ask Rovo" in Jira) | none yet: `forge_run.py --project PROJECT_DIR raw -- site provision --non-interactive` for a free demo site (ask first; 5 to 10 minutes; re-run to see the URL once ready), then `state.py set answers.site=<name>.atlassian.net answers.site_kind=demo` |
 
 ## Notes
 

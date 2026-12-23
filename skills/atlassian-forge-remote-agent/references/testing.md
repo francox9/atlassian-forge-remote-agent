@@ -11,21 +11,21 @@ Stages, each proving more of the real path. `PROJECT_DIR/TESTING.md` is the chec
 3. `agent_ctl.py --project P restart --auth fit`, contract test again: only `auth.rejects_unauthenticated`, which must pass. Leave the agent running on `fit`.
 4. `npm install && npm run validate` in `forge-app/` (done in phase 3; record `manifest_validate` if not yet).
 
-## Stage 2: the demo site (phase 5)
+## Stage 2: the test site (phase 5)
 
-Target `answers.demo_site`, Forge **production** environment, agent on `fit`.
+Target `answers.site`, Forge **production** environment, agent on `fit`. On a site with real users, confirm with the developer before step 2.
 
 1. **Reachable over HTTPS** ([reachability](reachability.md)). Tunnel: `dev_tunnel.py --project P` in the background (port from state); hosted: `dev_tunnel.py --project P --verify https://<host>`. Both pass only when a tokenless call from outside gets 401 (records `site.reachable`).
 2. **Deploy**: `forge_run.py --project P deploy`. Exit code 3 = an approval is needed: relay the printed explanation, then re-run with the printed `--approve`.
 3. **Install**: `forge_run.py --project P install`. It waits for the install event (30 s to 3 min) and records `site.install_event`.
-4. **Scripted checks**: `site_smoke.py --project P`. Confirms the install landed on the demo site (cloudId), waits up to 10 minutes for the agent to appear in assignable-user search (new installs lag ~8 minutes), then assignment, @mention and an empty work item that must ask for input; each checked in the agent log. Records `site.install_target`, `site.assign`, `site.mention`, `site.input_request` and prints the work item URLs.
+4. **Scripted checks**: `site_smoke.py --project P`. Confirms the install landed on `answers.site` (cloudId), waits up to 10 minutes for the agent to appear in assignable-user search (new installs lag ~8 minutes), then assignment, @mention and an empty work item that must ask for input; each checked in the agent log. Records `site.install_target`, `site.assign`, `site.mention`, `site.input_request` and prints the work item URLs.
 5. **Look in Jira**: the first work item's **Agent sessions** panel shows the reply ("… got your request … Status read with your permissions"). Record `site.reply_in_jira`. The log proves the agent answered; only Jira proves the user sees it.
 6. **Jira UI** (the developer, or a browser tool logged in to the site; the first visit may show onboarding dialogs: click through them):
    - **Chat**: Ask Rovo → "Change agent" → click "Search agents", type the name → pick it → send a message → reply in the panel; log `invocationType=chat`. Record `site.chat`.
    - **Answer the input request**: the empty work item's Agent sessions card shows **Continue** (a second click may be needed) → answer in the Rovo panel → the same task completes (log `new_task=False`). Record `site.input_answered`.
    - **Cancel**: `agent_ctl.py --project P restart --auth fit --env DEMO_DELAY_SECONDS=45` (same port, tunnel stays valid), send a chat message, press **Stop generating** → log `CancelTask`, `TASK_STATE_CANCELED` (Jira shows no marker). Then `agent_ctl.py --project P restart --auth fit`. Record `site.cancel`.
 7. **Reinstall**: `forge_run.py --project P reinstall` → a new installation id (records `site.reinstall`).
-8. Optional: a colleague who is not an app contributor, invited to the demo site, assigns a work item once.
+8. Optional: a colleague who is not an app contributor, invited to the site, assigns a work item once.
 9. Platform-side problems: `forge_run.py --project P raw -- logs -e production`.
 
 **Cleanup** at the end of a session: `cleanup.py --project P` (uninstalls this app, stops this project's agent and tunnel; touches nothing else; work items stay on the site).

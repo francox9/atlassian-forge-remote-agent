@@ -9,12 +9,12 @@ Jira (Atlassian's cloud) calls the agent at `AGENT_BASE_URL` over the public int
 | URL | changes on every restart → deploy the Forge app again each time | stable → deploy once |
 | Corporate firewall | often blocked: cloudflared needs outbound TCP/UDP **7844** to Cloudflare; ngrok needs 443 to its edge and is blocked by category on many firewalls (Fortinet, Zscaler); TLS inspection can break both | only needs the host to accept inbound HTTPS, which is normal for any web service |
 | Company policy | sends Jira data to a laptop through a third party; many security teams forbid it | the usual review for a new internal service |
-| Use for | phase 5 on a personal machine or open network, demo site only | phase 5 on a corporate network; **always** for phase 6 and anyone else using it |
+| Use for | phase 5 on a personal machine or open network, on a test or demo site | phase 5 on a corporate network; **always** for phase 6 and anyone else using it |
 
 ## Decide
 
 1. `detect_env.py` reports the `tunnel` row. `blocked` means outbound 7844 (cloudflared) or the ngrok edge is closed from this network: do not fight it, switch to `hosted`, or try the other tunnel tool once.
-2. On a company laptop, even when the tunnel row is `ok`, ask the developer whether their security policy allows quick tunnels. If unsure, use `hosted`; a demo site holds only sample data, but the policy question is theirs to answer.
+2. On a company laptop, even when the tunnel row is `ok`, ask the developer whether their security policy allows quick tunnels. If unsure, use `hosted`; the policy question is theirs to answer, and on a site with real data it usually rules tunnels out.
 3. Anything other people will use (phase 6) is `hosted`.
 
 ## Tunnel (phase 5)

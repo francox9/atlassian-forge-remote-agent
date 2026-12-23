@@ -43,7 +43,7 @@ Needs an API key for any OpenAI-compatible endpoint (OpenAI, OpenRouter, an AI g
 - **Configuration**: extend the form in `index.jsx` and the record in `config_api.py`. Report `CONFIGURED_WITH_WARNINGS` when optional settings are missing, `NOT_CONFIGURED` when credentials stop working.
 - **Before real customers**: move API keys from `data/tenant_config.json` to a secrets manager, tasks to a durable store, and keep any agent memory per user (the remote-agents guide requires it).
 
-## Observed facts (2026-12-23, Forge CLI 16.2.0, demo site)
+## Observed facts (2026-12-23, Forge CLI 16.2.0, a Forge demo site)
 
 - Unconfigured: REST assignment returns 204, the agent appears in `user/assignable/search`, and no request reaches the agent; Rovo Chat shows the "isn't ready" message with "Go to agent settings".
 - `PUT https://api.atlassian.com/forge/installation/v1/{installationId}/agent/module/{moduleKey}/configuration-state` with the system token from an `invokeRemote` call returns 204; `installationId` is the UUID at the end of the FIT's `app.installationId` ARI.

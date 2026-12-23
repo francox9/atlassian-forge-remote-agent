@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the build stage on the demo site: configuration gate, then the real agent loop.
+"""Check the build stage on the test site: configuration gate, then the real agent loop.
 
   build_smoke.py --project DIR --agent-log agent/agent.log --expect-unconfigured   # right after a fresh install
   build_smoke.py --project DIR --agent-log agent/agent.log                         # after an admin saved the config page
@@ -60,7 +60,7 @@ def main() -> None:
     email, token = credentials(project)
     if not email or not token:
         sys.exit("No Atlassian credentials: state.py set credentials.email=... credentials.token_file=...")
-    site = state(project, "get", "answers.demo_site").strip('"')
+    site = state(project, "get", "answers.site").strip('"')
     name = state(project, "get", "answers.agent_name").strip('"')
     jira = Jira(site, email, token)
 
